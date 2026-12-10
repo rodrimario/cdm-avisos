@@ -1,0 +1,25 @@
+name: Aviso diario de sobres
+on:
+  schedule:
+    - cron: "30 9 * * *"
+    - cron: "30 10 * * *"
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Enviar aunque ya se haya enviado hoy (para probar)"
+        type: boolean
+        default: false
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+      - run: node send.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          FORCE: ${{ inputs.force }}
